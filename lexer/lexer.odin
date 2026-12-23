@@ -36,12 +36,19 @@ peek :: proc(lexer: ^Lexer) -> (rune, bool) {
 	return rune(lexer.source[lexer.source_offset]), true
 }
 
-can_consume :: proc(lexer: ^Lexer, length := 1) -> bool {
+can_skip :: proc(lexer: ^Lexer, length := 1) -> bool {
 	return (lexer.source_offset + length) <= len(lexer.source)
 }
 
+skip :: proc(lexer: ^Lexer, length := 1) -> bool {
+	if !can_skip(lexer, length) do return false
+	lexer.line_character += length
+	lexer.source_offset += length
+	return true
+}
+
 consume :: proc(lexer: ^Lexer, kind: Kind, length := 1) -> bool {
-	if !can_consume(lexer, length) do return false
+	if !can_skip(lexer, length) do return false
 	append(
 		&lexer.tokens,
 		Token {
@@ -50,8 +57,7 @@ consume :: proc(lexer: ^Lexer, kind: Kind, length := 1) -> bool {
 			kind = kind,
 		},
 	)
-	lexer.line_character += length
-	lexer.source_offset += length
+	assert(skip(lexer, length))
 	if kind == .Newline {
 		lexer.line_character = 1
 		lexer.line_number += 1
