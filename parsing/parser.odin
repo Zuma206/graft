@@ -76,22 +76,14 @@ parse_token :: proc(
 	return nil
 }
 
-new_ast :: proc {
-	new_ast_store,
-	new_ast_type,
-}
 
 @(require_results)
-new_ast_store :: proc(p: ^Parser, store: ^^$T) -> ^T {
-	ptr := new_ast_type(p, T)
+new_store :: proc(store: ^^$T) -> ^T {
+	ptr := new(T)
 	if store != nil do store^ = ptr
 	return ptr
 }
 
-@(require_results)
-new_ast_type :: proc(p: ^Parser, $T: typeid) -> ^T {
-	return new(T, p.allocator)
-}
 
 is_token :: proc(p: ^Parser, kind: lexing.Kind) -> bool {
 	token, ok := peek(p)
@@ -107,9 +99,10 @@ parse :: proc(
 	^T,
 	Error,
 ) {
+	context.allocator = p.allocator
 	p.tokens = tokens
 	p.offset = 0
-	result := new_ast(p, T)
+	result := new(T)
 	if err := parse(p, &result); err != nil {
 		return nil, err
 	}

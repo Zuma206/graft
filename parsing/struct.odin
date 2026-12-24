@@ -9,7 +9,7 @@ Struct :: struct {
 
 @(require_results)
 parse_struct :: proc(p: ^Parser, store: ^^Struct = nil) -> Error {
-	struct_ast := new_ast(p, store)
+	struct_ast := new_store(store)
 	struct_ast.attributes = make([dynamic]^Attribute)
 
 	parse_token(p, .Struct) or_return
@@ -33,7 +33,7 @@ Attribute :: struct {
 
 @(require_results)
 parse_attribute :: proc(p: ^Parser, store: ^^Attribute = nil) -> Error {
-	value := new_ast(p, store)
+	value := new_store(store)
 	parse_token(p, .Identifier, .Required, &value.identifier) or_return
 	parse_type(p, &value.type) or_return
 	return nil
