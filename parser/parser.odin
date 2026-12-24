@@ -1,17 +1,20 @@
 package parser
 
 import "../lexer"
+import "core:mem"
 import vmem "core:mem/virtual"
 
 Parser :: struct {
-	tokens: [dynamic]lexer.Token,
-	arena:  vmem.Arena,
-	offset: int,
+	tokens:    [dynamic]lexer.Token,
+	allocator: mem.Allocator,
+	arena:     vmem.Arena,
+	offset:    int,
 }
 
 parser_make :: proc() -> ^Parser {
 	parser := new(Parser)
 	assert(vmem.arena_init_growing(&parser.arena) == nil, "failed to allocate AST arena")
+	parser.allocator = vmem.arena_allocator(&parser.arena)
 	parser.offset = 0
 	parser.tokens = nil
 	return parser
@@ -60,6 +63,7 @@ Required :: enum {
 	Optional,
 }
 
+@(require_results)
 token :: proc(
 	parser: ^Parser,
 	kind: lexer.Kind,
@@ -72,4 +76,11 @@ token :: proc(
 	if store != nil do store^ = token
 	assert(skip(parser))
 	return nil
+}
+
+@(require_results)
+new_ast :: proc(p: ^Parser, store: ^^$T) -> ^T {
+	ptr := new(T, p.allocator)
+	if store != nil do store^ = ptr
+	return ptr
 }
