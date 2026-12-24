@@ -37,3 +37,8 @@ consume :: proc(parser: ^Parser) -> (^lexer.Token, bool) {
 	parser.offset += 1
 	return token, ok
 }
+
+skip :: proc(parser: ^Parser) -> bool {
+	_, ok := consume(parser)
+	return ok
+}
