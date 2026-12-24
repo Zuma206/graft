@@ -5,16 +5,19 @@ import "core:testing"
 
 @(test)
 test_lex_succeeds :: proc(t: ^testing.T) {
-	source :: "Person { } \n {{}}"
+	source :: "struct Person { } \n other {{}} test"
 	expected := []lexer.Kind {
+		.Struct,
 		.Identifier,
 		.OpenBrace,
 		.CloseBrace,
 		.Newline,
+		.Identifier,
 		.OpenBrace,
 		.OpenBrace,
 		.CloseBrace,
 		.CloseBrace,
+		.Identifier,
 	}
 
 	tokens, ok := lexer.lex(source)

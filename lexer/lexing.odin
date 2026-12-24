@@ -29,12 +29,12 @@ lex_token :: proc(lexer: ^Lexer, next: rune) -> bool {
 	case '\n':
 		return consume(lexer, .Newline)
 	case 'a' ..= 'z', 'A' ..= 'Z':
-		return consume_identifier(lexer)
+		return consume_word(lexer)
 	}
 	return false
 }
 
-consume_identifier :: proc(lexer: ^Lexer) -> bool {
+consume_word :: proc(lexer: ^Lexer) -> bool {
 	length := 1
 	next, ok := peek(lexer, length)
 	hit_end := false
@@ -46,5 +46,15 @@ consume_identifier :: proc(lexer: ^Lexer) -> bool {
 			hit_end = true
 		}
 	}
-	return consume(lexer, .Identifier, length)
+	word := peek_string(lexer, length) or_return
+	return consume(lexer, get_word_kind(word), length)
+}
+
+get_word_kind :: proc(word: string) -> Kind {
+	switch word {
+	case "struct":
+		return .Struct
+	case:
+		return .Identifier
+	}
 }
