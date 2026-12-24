@@ -11,7 +11,7 @@ Parser :: struct {
 
 parser_make :: proc() -> ^Parser {
 	parser := new(Parser)
-	vmem.arena_init_growing(&parser.arena) or_else panic("failed to allocate AST arena")
+	assert(vmem.arena_init_growing(&parser.arena) == nil, "failed to allocate AST arena")
 	parser.offset = 0
 	parser.tokens = nil
 	return parser
