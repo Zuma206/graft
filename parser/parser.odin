@@ -55,10 +55,21 @@ Parser_Error :: union {
 	Unexpected_Token_Error,
 }
 
-token :: proc(parser: ^Parser, kind: lexer.Kind, store: ^^lexer.Token = nil) -> Parser_Error {
+Required :: enum {
+	Required,
+	Optional,
+}
+
+token :: proc(
+	parser: ^Parser,
+	kind: lexer.Kind,
+	required: Required = .Required,
+	store: ^^lexer.Token = nil,
+) -> Parser_Error {
 	token, ok := peek(parser)
-	if !ok do return Unexpected_EOF_Error{}
-	if token.kind != kind do return Unexpected_Token_Error{expected = kind, got = token}
+	if !ok do return required == .Required ? Unexpected_EOF_Error{} : nil
+	if token.kind != kind do return required == .Required ? Unexpected_Token_Error{expected = kind, got = token} : nil
 	if store != nil do store^ = token
+	assert(skip(parser))
 	return nil
 }
