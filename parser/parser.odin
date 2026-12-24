@@ -53,10 +53,6 @@ Unexpected_Token_Error :: struct {
 	got:      ^lexer.Token,
 }
 
-Error :: union {
-	Unexpected_EOF_Error,
-	Unexpected_Token_Error,
-}
 
 Required :: enum {
 	Required,
