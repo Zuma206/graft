@@ -1,7 +1,6 @@
 package parser
 
 import "../lexer"
-import "core:mem"
 import vmem "core:mem/virtual"
 
 Parser :: struct {
@@ -21,4 +20,20 @@ parser_make :: proc() -> ^Parser {
 destory :: proc(parser: ^Parser) {
 	vmem.arena_destroy(&parser.arena)
 	free(parser)
+}
+
+done :: proc(parser: ^Parser) -> bool {
+	return parser.offset >= len(parser.tokens)
+}
+
+peek :: proc(parser: ^Parser) -> (^lexer.Token, bool) {
+	if !done(parser) do return nil, false
+	return &parser.tokens[parser.offset], true
+}
+
+consume :: proc(parser: ^Parser) -> (^lexer.Token, bool) {
+	token, ok := peek(parser)
+	if !ok do return nil, false
+	parser.offset += 1
+	return token, ok
 }
