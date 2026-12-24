@@ -50,7 +50,7 @@ Unexpected_Token_Error :: struct {
 	got:      ^lexer.Token,
 }
 
-Parser_Error :: union {
+Error :: union {
 	Unexpected_EOF_Error,
 	Unexpected_Token_Error,
 }
@@ -65,7 +65,7 @@ token :: proc(
 	kind: lexer.Kind,
 	required: Required = .Required,
 	store: ^^lexer.Token = nil,
-) -> Parser_Error {
+) -> Error {
 	token, ok := peek(parser)
 	if !ok do return required == .Required ? Unexpected_EOF_Error{} : nil
 	if token.kind != kind do return required == .Required ? Unexpected_Token_Error{expected = kind, got = token} : nil
