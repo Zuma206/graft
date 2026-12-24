@@ -64,3 +64,8 @@ consume :: proc(lexer: ^Lexer, kind: Kind, length := 1) -> bool {
 	}
 	return true
 }
+
+peek_string :: proc(lexer: ^Lexer, length: int) -> (string, bool) {
+	if ((lexer.source_offset + length) > len(lexer.source)) || length <= 0 do return "", false
+	return lexer.source[lexer.source_offset:lexer.source_offset + length], true
+}
