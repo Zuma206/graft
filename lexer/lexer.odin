@@ -97,6 +97,7 @@ consume_error :: proc(lexer: ^Lexer) -> bool {
 	start := lexer.source_offset - current_error.length
 	end := start + current_error.length
 	append(&lexer.errors, {location = current_error.location, source = lexer.source[start:end]})
+	lexer.current_error = nil
 	return true
 }
 
