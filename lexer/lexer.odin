@@ -1,6 +1,5 @@
 package lexer
 
-
 Lexer :: struct {
 	using location: Location,
 	source:         string,
@@ -12,6 +11,20 @@ Lexer :: struct {
 			length:   int,
 		},
 	},
+}
+
+@(require_results)
+lexer_make :: proc(source: string) -> ^Lexer {
+	lexer := new(Lexer)
+	lexer^ = {
+		tokens         = make([dynamic]Token),
+		errors         = make([dynamic]Error),
+		line_character = 1,
+		source_offset  = 0,
+		line_number    = 1,
+		source         = source,
+	}
+	return lexer
 }
 
 Kind :: enum {
@@ -98,4 +111,20 @@ skip_as_error :: proc(lexer: ^Lexer) -> bool {
 	if !skip(lexer) do return false
 	lexer.current_error = current_error
 	return true
+}
+
+Result :: struct {
+	tokens: [dynamic]Token,
+	errors: [dynamic]Error,
+}
+
+destroy :: proc(result: Result) {
+	delete(result.errors)
+	delete(result.tokens)
+}
+
+finish :: proc(lexer: ^Lexer) -> Result {
+	consume_error(lexer)
+	free(lexer)
+	return {tokens = lexer.tokens, errors = lexer.errors}
 }
