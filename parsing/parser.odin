@@ -46,7 +46,9 @@ skip :: proc(parser: ^Parser) -> bool {
 	return ok
 }
 
-Unexpected_EOF_Error :: struct {}
+Unexpected_EOF_Error :: struct {
+	expected: lexing.Kind,
+}
 
 Unexpected_Token_Error :: struct {
 	expected: lexing.Kind,
@@ -67,7 +69,7 @@ parse_token :: proc(
 	store: ^^lexing.Token = nil,
 ) -> Error {
 	token, ok := peek(parser)
-	if !ok do return required == .Required ? Unexpected_EOF_Error{} : nil
+	if !ok do return required == .Required ? Unexpected_EOF_Error{expected = kind} : nil
 	if token.kind != kind do return required == .Required ? Unexpected_Token_Error{expected = kind, got = token} : nil
 	if store != nil do store^ = token
 	assert(skip(parser))
