@@ -27,13 +27,13 @@ Location :: struct {
 	line_character: int,
 }
 
-eof :: proc(lexer: ^Lexer) -> bool {
-	return lexer.source_offset >= len(lexer.source)
+eof :: proc(lexer: ^Lexer, offset := 0) -> bool {
+	return (lexer.source_offset + offset) >= len(lexer.source)
 }
 
-peek :: proc(lexer: ^Lexer) -> (rune, bool) {
-	if eof(lexer) do return 0, false
-	return rune(lexer.source[lexer.source_offset]), true
+peek :: proc(lexer: ^Lexer, offset := 0) -> (rune, bool) {
+	if eof(lexer, offset) do return 0, false
+	return rune(lexer.source[lexer.source_offset + offset]), true
 }
 
 can_skip :: proc(lexer: ^Lexer, length := 1) -> bool {
