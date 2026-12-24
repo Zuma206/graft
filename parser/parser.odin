@@ -84,3 +84,8 @@ new_ast :: proc(p: ^Parser, store: ^^$T) -> ^T {
 	if store != nil do store^ = ptr
 	return ptr
 }
+
+is_token :: proc(p: ^Parser, kind: lexer.Kind) -> bool {
+	token, ok := peek(p)
+	return token.kind == kind
+}
