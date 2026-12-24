@@ -3,21 +3,14 @@ package parsing
 import "../lexing"
 
 Struct :: struct {
-	identifier:      ^lexing.Token,
-	attributes:      map[string]^Attribute,
-	attribute_array: [dynamic]^Attribute,
-}
-
-Duplicate_Struct_Member_Error :: struct {
-	original:  ^Attribute,
-	duplicate: ^Attribute,
+	identifier: ^lexing.Token,
+	attributes: [dynamic]^Attribute,
 }
 
 @(require_results)
 parse_struct :: proc(p: ^Parser, store: ^^Struct = nil) -> Error {
 	struct_ast := new_ast(p, store)
-	struct_ast.attribute_array = make([dynamic]^Attribute)
-	struct_ast.attributes = make(map[string]^Attribute)
+	struct_ast.attributes = make([dynamic]^Attribute)
 
 	parse_token(p, .Struct) or_return
 	parse_token(p, .Identifier, .Required, &struct_ast.identifier) or_return
@@ -26,10 +19,7 @@ parse_struct :: proc(p: ^Parser, store: ^^Struct = nil) -> Error {
 	for !is_token(p, .CloseBrace) {
 		attribute: ^Attribute
 		parse_attribute(p, &attribute) or_return
-		original, is_duplicate := struct_ast.attributes[attribute.identifier.source]
-		if is_duplicate do return Duplicate_Struct_Member_Error{original = original, duplicate = attribute}
-		struct_ast.attributes[attribute.identifier.source] = attribute
-		append(&struct_ast.attribute_array, attribute)
+		append(&struct_ast.attributes, attribute)
 	}
 	parse_token(p, .CloseBrace) or_return
 	return nil
