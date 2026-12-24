@@ -5,6 +5,13 @@ Lexer :: struct {
 	using location: Location,
 	source:         string,
 	tokens:         [dynamic]Token,
+	errors:         [dynamic]Error,
+	current_error:  union {
+		struct {
+			location: Location,
+			length:   int,
+		},
+	},
 }
 
 Kind :: enum {
@@ -25,6 +32,11 @@ Location :: struct {
 	source_offset:  int,
 	line_number:    int,
 	line_character: int,
+}
+
+Error :: struct {
+	using location: Location,
+	source:         string,
 }
 
 eof :: proc(lexer: ^Lexer, offset := 0) -> bool {
@@ -49,9 +61,10 @@ skip :: proc(lexer: ^Lexer, length := 1) -> bool {
 
 consume :: proc(lexer: ^Lexer, kind: Kind, length := 1) -> bool {
 	if !can_skip(lexer, length) do return false
+	consume_error(lexer)
 	append(
 		&lexer.tokens,
-		Token {
+		{
 			source = lexer.source[lexer.source_offset:lexer.source_offset + length],
 			location = lexer.location,
 			kind = kind,
@@ -65,7 +78,24 @@ consume :: proc(lexer: ^Lexer, kind: Kind, length := 1) -> bool {
 	return true
 }
 
+consume_error :: proc(lexer: ^Lexer) -> bool {
+	current_error, ok := lexer.current_error.?
+	if !ok do return false
+	start := lexer.source_offset - current_error.length
+	end := start + current_error.length
+	append(&lexer.errors, {location = current_error.location, source = lexer.source[start:end]})
+	return true
+}
+
 peek_string :: proc(lexer: ^Lexer, length: int) -> (string, bool) {
 	if ((lexer.source_offset + length) > len(lexer.source)) || length <= 0 do return "", false
 	return lexer.source[lexer.source_offset:lexer.source_offset + length], true
+}
+
+skip_as_error :: proc(lexer: ^Lexer) -> bool {
+	current_error := lexer.current_error.? or_else {location = lexer.location, length = 0}
+	current_error.length += 1
+	if !skip(lexer) do return false
+	lexer.current_error = current_error
+	return true
 }
