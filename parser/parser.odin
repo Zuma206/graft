@@ -64,7 +64,7 @@ Required :: enum {
 }
 
 @(require_results)
-token :: proc(
+parse_token :: proc(
 	parser: ^Parser,
 	kind: lexer.Kind,
 	required: Required = .Required,
