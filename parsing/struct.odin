@@ -17,6 +17,7 @@ parse_struct :: proc(p: ^Parser, store: ^^Struct = nil) -> Error {
 	parse_token(p, .OpenBrace) or_return
 	parse_token(p, .Newline, .Optional) or_return
 	for !is_token(p, .CloseBrace) {
+		if (len(struct_ast.attributes) != 0) do parse_token(p, .Newline) or_return
 		attribute: ^Attribute
 		parse_attribute(p, &attribute) or_return
 		append(&struct_ast.attributes, attribute)
