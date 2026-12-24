@@ -1,4 +1,4 @@
-package parser
+package parsing
 
 Error :: union {
 	Unexpected_EOF_Error,

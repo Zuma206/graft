@@ -1,13 +1,13 @@
 package tests
 
-import "../lexer"
+import "../lexing"
 import "core:log"
 import "core:testing"
 
 @(test)
 test_lex_succeeds :: proc(t: ^testing.T) {
 	source :: "struct Person { } \n other {{}} test"
-	expected := []lexer.Kind {
+	expected := []lexing.Kind {
 		.Struct,
 		.Identifier,
 		.OpenBrace,
@@ -21,8 +21,8 @@ test_lex_succeeds :: proc(t: ^testing.T) {
 		.Identifier,
 	}
 
-	result := lexer.lex(source)
-	defer lexer.destroy(result)
+	result := lexing.lex(source)
+	defer lexing.destroy(result)
 	testing.expect(t, len(result.errors) == 0, "unexpected lex errors")
 
 	if !testing.expect(t, len(result.tokens) == len(expected), "unexpected number of tokens") do return
@@ -36,8 +36,8 @@ test_lex_errors :: proc(t: ^testing.T) {
 	source :: "{ !}\n$$$$```Test"
 	expected := []string{"!", "$$$$```"}
 
-	result := lexer.lex(source)
-	defer lexer.destroy(result)
+	result := lexing.lex(source)
+	defer lexing.destroy(result)
 
 	if !testing.expect(t, len(result.errors) == len(expected), "unexpected number of errors") {
 		log.warnf("got %d expected %d", len(result.errors), len(expected))

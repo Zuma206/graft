@@ -1,4 +1,4 @@
-package lexer
+package lexing
 
 
 @(require_results)

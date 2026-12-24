@@ -1,8 +1,8 @@
-package parser
+package parsing
 
-import "../lexer"
+import "../lexing"
 
-Type :: lexer.Token
+Type :: lexing.Token
 
 @(require_results)
 parse_type :: proc(parser: ^Parser, store: ^^Type) -> Error {

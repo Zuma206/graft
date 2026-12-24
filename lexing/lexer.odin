@@ -1,4 +1,4 @@
-package lexer
+package lexing
 
 Lexer :: struct {
 	using location: Location,

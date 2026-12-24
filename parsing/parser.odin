@@ -1,11 +1,11 @@
-package parser
+package parsing
 
-import "../lexer"
+import "../lexing"
 import "core:mem"
 import vmem "core:mem/virtual"
 
 Parser :: struct {
-	tokens:    [dynamic]lexer.Token,
+	tokens:    [dynamic]lexing.Token,
 	allocator: mem.Allocator,
 	arena:     vmem.Arena,
 	offset:    int,
@@ -29,12 +29,12 @@ done :: proc(parser: ^Parser) -> bool {
 	return parser.offset >= len(parser.tokens)
 }
 
-peek :: proc(parser: ^Parser) -> (^lexer.Token, bool) {
+peek :: proc(parser: ^Parser) -> (^lexing.Token, bool) {
 	if !done(parser) do return nil, false
 	return &parser.tokens[parser.offset], true
 }
 
-consume :: proc(parser: ^Parser) -> (^lexer.Token, bool) {
+consume :: proc(parser: ^Parser) -> (^lexing.Token, bool) {
 	token, ok := peek(parser)
 	if !ok do return nil, false
 	parser.offset += 1
@@ -49,8 +49,8 @@ skip :: proc(parser: ^Parser) -> bool {
 Unexpected_EOF_Error :: struct {}
 
 Unexpected_Token_Error :: struct {
-	expected: lexer.Kind,
-	got:      ^lexer.Token,
+	expected: lexing.Kind,
+	got:      ^lexing.Token,
 }
 
 
@@ -62,9 +62,9 @@ Required :: enum {
 @(require_results)
 parse_token :: proc(
 	parser: ^Parser,
-	kind: lexer.Kind,
+	kind: lexing.Kind,
 	required: Required = .Required,
-	store: ^^lexer.Token = nil,
+	store: ^^lexing.Token = nil,
 ) -> Error {
 	token, ok := peek(parser)
 	if !ok do return required == .Required ? Unexpected_EOF_Error{} : nil
@@ -81,7 +81,7 @@ new_ast :: proc(p: ^Parser, store: ^^$T) -> ^T {
 	return ptr
 }
 
-is_token :: proc(p: ^Parser, kind: lexer.Kind) -> bool {
+is_token :: proc(p: ^Parser, kind: lexing.Kind) -> bool {
 	token, ok := peek(p)
 	return token.kind == kind
 }

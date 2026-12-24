@@ -1,9 +1,9 @@
-package parser
+package parsing
 
-import "../lexer"
+import "../lexing"
 
 Struct :: struct {
-	identifier:      ^lexer.Token,
+	identifier:      ^lexing.Token,
 	attributes:      map[string]^Attribute,
 	attribute_array: [dynamic]^Attribute,
 }
@@ -36,7 +36,7 @@ parse_struct :: proc(p: ^Parser, store: ^^Struct = nil) -> Error {
 }
 
 Attribute :: struct {
-	identifier: ^lexer.Token,
+	identifier: ^lexing.Token,
 	type:       ^Type,
 }
 
