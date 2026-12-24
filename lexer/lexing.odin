@@ -28,6 +28,23 @@ lex_token :: proc(lexer: ^Lexer, next: rune) -> bool {
 		return consume(lexer, .CloseBrace)
 	case '\n':
 		return consume(lexer, .Newline)
+	case 'a' ..= 'z', 'A' ..= 'Z':
+		return consume_identifier(lexer)
 	}
 	return false
+}
+
+consume_identifier :: proc(lexer: ^Lexer) -> bool {
+	length := 1
+	next, ok := peek(lexer, length)
+	hit_end := false
+	for ; !hit_end && ok; next, ok = peek(lexer, length) {
+		switch next {
+		case 'a' ..= 'z', 'A' ..= 'Z', '0' ..= '9', '_':
+			length += 1
+		case:
+			hit_end = true
+		}
+	}
+	return consume(lexer, .Identifier, length)
 }

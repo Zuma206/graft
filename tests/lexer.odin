@@ -5,8 +5,9 @@ import "core:testing"
 
 @(test)
 test_lex_succeeds :: proc(t: ^testing.T) {
-	source :: "{ } \n {{}}"
+	source :: "Person { } \n {{}}"
 	expected := []lexer.Kind {
+		.Identifier,
 		.OpenBrace,
 		.CloseBrace,
 		.Newline,
