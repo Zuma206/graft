@@ -42,3 +42,23 @@ skip :: proc(parser: ^Parser) -> bool {
 	_, ok := consume(parser)
 	return ok
 }
+
+Unexpected_EOF_Error :: struct {}
+
+Unexpected_Token_Error :: struct {
+	expected: lexer.Kind,
+	got:      ^lexer.Token,
+}
+
+Parser_Error :: union {
+	Unexpected_EOF_Error,
+	Unexpected_Token_Error,
+}
+
+token :: proc(parser: ^Parser, kind: lexer.Kind, store: ^^lexer.Token = nil) -> Parser_Error {
+	token, ok := peek(parser)
+	if !ok do return Unexpected_EOF_Error{}
+	if token.kind != kind do return Unexpected_Token_Error{expected = kind, got = token}
+	if store != nil do store^ = token
+	return nil
+}
