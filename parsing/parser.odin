@@ -30,7 +30,7 @@ done :: proc(parser: ^Parser) -> bool {
 }
 
 peek :: proc(parser: ^Parser) -> (^lexing.Token, bool) {
-	if !done(parser) do return nil, false
+	if done(parser) do return nil, false
 	return &parser.tokens[parser.offset], true
 }
 
