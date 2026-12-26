@@ -10,7 +10,7 @@ lex :: proc(source: string) -> Result {
 	return finish(lexer)
 }
 
-lex_token :: proc(lexer: ^Lexer, next: rune) -> bool {
+lex_token :: proc(lexer: ^Lexer, next: u8) -> bool {
 	switch next {
 	case '\t', ' ', '\r':
 		return skip(lexer)

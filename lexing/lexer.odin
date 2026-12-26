@@ -56,9 +56,9 @@ eof :: proc(lexer: ^Lexer, offset := 0) -> bool {
 	return (lexer.source_offset + offset) >= len(lexer.source)
 }
 
-peek :: proc(lexer: ^Lexer, offset := 0) -> (rune, bool) {
+peek :: proc(lexer: ^Lexer, offset := 0) -> (u8, bool) {
 	if eof(lexer, offset) do return 0, false
-	return rune(lexer.source[lexer.source_offset + offset]), true
+	return lexer.source[lexer.source_offset + offset], true
 }
 
 can_skip :: proc(lexer: ^Lexer, length := 1) -> bool {
