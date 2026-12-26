@@ -35,17 +35,9 @@ test_parse_struct :: proc(t: ^testing.T) {
 	}
 	defer delete(expected.attributes)
 
-	result := lexing.lex(source)
-	defer lexing.destroy(result)
-	testing.expect(t, len(result.errors) == 0, "unexpected lex errors")
+	result, ok := lex_parse(t, parsing.parse_struct, source)
+	if !ok do return
+	defer destroy(result)
 
-	parser := parsing.parser_make()
-	defer parsing.destory(parser)
-	got, err := parsing.parse(parser, result.tokens, parsing.parse_struct)
-	if !testing.expect(t, err == nil, "parse failed") {
-		log.fatal(err)
-		testing.fail_now(t)
-	}
-
-	expect_struct(t, got, &expected)
+	expect_struct(t, result.parse, &expected)
 }

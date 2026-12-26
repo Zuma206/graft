@@ -2,27 +2,10 @@ package parsing
 
 import "../lexing"
 import "core:mem"
-import vmem "core:mem/virtual"
 
 Parser :: struct {
-	tokens:    [dynamic]lexing.Token,
-	allocator: mem.Allocator,
-	arena:     vmem.Arena,
-	offset:    int,
-}
-
-parser_make :: proc() -> ^Parser {
-	parser := new(Parser)
-	assert(vmem.arena_init_growing(&parser.arena) == nil, "failed to allocate AST arena")
-	parser.allocator = vmem.arena_allocator(&parser.arena)
-	parser.offset = 0
-	parser.tokens = nil
-	return parser
-}
-
-destory :: proc(parser: ^Parser) {
-	vmem.arena_destroy(&parser.arena)
-	free(parser)
+	tokens: [dynamic]lexing.Token,
+	offset: int,
 }
 
 done :: proc(parser: ^Parser) -> bool {
@@ -87,15 +70,13 @@ is_token :: proc(p: ^Parser, kind: lexing.Kind) -> bool {
 
 @(require_results)
 parse :: proc(
-	p: ^Parser,
+	arena: mem.Allocator,
 	tokens: [dynamic]lexing.Token,
 	parse: proc(p: ^Parser) -> ($T, Error) = parse_program,
 ) -> (
 	T,
 	Error,
 ) {
-	context.allocator = p.allocator
-	p.tokens = tokens
-	p.offset = 0
-	return parse(p)
+	context.allocator = arena
+	return parse(&{tokens = tokens, offset = 0})
 }
