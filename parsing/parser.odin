@@ -86,7 +86,7 @@ new_store :: proc(store: ^^$T) -> ^T {
 
 
 is_token :: proc(p: ^Parser, kind: lexing.Kind) -> bool {
-	token, ok := peek(p)
+	token := peek(p) or_return
 	return token.kind == kind
 }
 
