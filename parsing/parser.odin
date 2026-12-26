@@ -55,35 +55,30 @@ Unexpected_Token_Error :: struct {
 	got:      ^lexing.Token,
 }
 
-
-Required :: enum {
-	Required,
-	Optional,
-}
-
 @(require_results)
-parse_token :: proc(
-	parser: ^Parser,
-	kind: lexing.Kind,
-	required: Required = .Required,
-	store: ^^lexing.Token = nil,
-) -> Error {
+parse_token :: proc(parser: ^Parser, kind: lexing.Kind) -> (^lexing.Token, Error) {
 	token, ok := peek(parser)
-	if !ok do return required == .Required ? Unexpected_EOF_Error{expected = kind} : nil
-	if token.kind != kind do return required == .Required ? Unexpected_Token_Error{expected = kind, got = token} : nil
-	if store != nil do store^ = token
+	if !ok do return nil, Unexpected_EOF_Error{expected = kind}
+	if token.kind != kind do return nil, Unexpected_Token_Error{expected = kind, got = token}
 	assert(skip(parser))
-	return nil
+	return token, nil
 }
-
 
 @(require_results)
-new_store :: proc(store: ^^$T) -> ^T {
-	ptr := new(T)
-	if store != nil do store^ = ptr
-	return ptr
+skip_token :: proc(p: ^Parser, kind: lexing.Kind) -> Error {
+	_, err := parse_token(p, kind)
+	return err
 }
 
+@(require_results)
+parse_token_opt :: proc(p: ^Parser, kind: lexing.Kind) -> ^lexing.Token {
+	token, _ := parse_token(p, kind)
+	return token
+}
+
+skip_token_opt :: proc(p: ^Parser, kind: lexing.Kind) {
+	_ = skip_token(p, kind)
+}
 
 is_token :: proc(p: ^Parser, kind: lexing.Kind) -> bool {
 	token := peek(p) or_return
@@ -94,17 +89,13 @@ is_token :: proc(p: ^Parser, kind: lexing.Kind) -> bool {
 parse :: proc(
 	p: ^Parser,
 	tokens: [dynamic]lexing.Token,
-	parse: proc(p: ^Parser, store: ^^$T) -> Error = parse_struct,
+	parse: proc(p: ^Parser) -> ($T, Error) = parse_program,
 ) -> (
-	^T,
+	T,
 	Error,
 ) {
 	context.allocator = p.allocator
 	p.tokens = tokens
 	p.offset = 0
-	result := new(T)
-	if err := parse(p, &result); err != nil {
-		return nil, err
-	}
-	return result, nil
+	return parse(p)
 }

@@ -1,10 +1,13 @@
 package parsing
 import "core:log"
 
-parse_newlines :: proc(p: ^Parser, at_least_one: Required = .Required) -> Error {
-	if at_least_one == .Required do parse_token(p, .Newline) or_return
-	for is_token(p, .Newline) {
-		parse_token(p, .Newline) or_return
-	}
+Skip_Newlines_Mode :: enum {
+	One_Or_More,
+	Zero_Or_More,
+}
+
+skip_newlines :: proc(p: ^Parser, mode: Skip_Newlines_Mode) -> Error {
+	if mode == .One_Or_More do skip_token(p, .Newline) or_return
+	for is_token(p, .Newline) do skip_token(p, .Newline) or_return
 	return nil
 }

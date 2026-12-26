@@ -8,22 +8,21 @@ Struct :: struct {
 }
 
 @(require_results)
-parse_struct :: proc(p: ^Parser, store: ^^Struct = nil) -> Error {
-	struct_ast := new_store(store)
+parse_struct :: proc(p: ^Parser) -> (struct_ast: ^Struct, err: Error) {
+	struct_ast = new(Struct)
 	struct_ast.attributes = make([dynamic]^Attribute)
 
-	parse_token(p, .Struct) or_return
-	parse_token(p, .Identifier, .Required, &struct_ast.identifier) or_return
-	parse_token(p, .OpenBrace) or_return
-	parse_token(p, .Newline, .Optional) or_return
+	skip_token(p, .Struct) or_return
+	struct_ast.identifier = parse_token(p, .Identifier) or_return
+	skip_token(p, .OpenBrace) or_return
+	skip_newlines_mode: Skip_Newlines_Mode = .Zero_Or_More
 	for !is_token(p, .CloseBrace) {
-		if (len(struct_ast.attributes) != 0) do parse_token(p, .Newline) or_return
-		attribute: ^Attribute
-		parse_attribute(p, &attribute) or_return
-		append(&struct_ast.attributes, attribute)
+		skip_newlines(p, skip_newlines_mode)
+		skip_newlines_mode = .One_Or_More
+		append(&struct_ast.attributes, parse_attribute(p) or_return)
 	}
-	parse_token(p, .CloseBrace) or_return
-	return nil
+	skip_token(p, .CloseBrace) or_return
+	return struct_ast, nil
 }
 
 Attribute :: struct {
@@ -32,9 +31,9 @@ Attribute :: struct {
 }
 
 @(require_results)
-parse_attribute :: proc(p: ^Parser, store: ^^Attribute = nil) -> Error {
-	value := new_store(store)
-	parse_token(p, .Identifier, .Required, &value.identifier) or_return
-	parse_type(p, &value.type) or_return
-	return nil
+parse_attribute :: proc(p: ^Parser) -> (attribute: ^Attribute, err: Error) {
+	attribute = new(Attribute)
+	attribute.identifier = parse_token(p, .Identifier) or_return
+	attribute.type = parse_type(p) or_return
+	return attribute, nil
 }
