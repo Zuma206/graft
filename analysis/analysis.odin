@@ -52,25 +52,25 @@ Duplicate_Identifier_Error :: struct {
 	duplicate: ^lexing.Token,
 }
 
-define_type :: proc(a: ^State, type: Type) {
+define_type :: proc(state: ^State, type: Type) {
 	identifier := get_type_identifier(type)
 	key := identifier.source
-	original, duplicate := a.current_scope.types[key]
+	original, duplicate := state.current_scope.types[key]
 	if duplicate {
 		err := Duplicate_Identifier_Error {
 			original  = get_type_identifier(original),
 			duplicate = identifier,
 		}
-		append(&a.errors, err)
+		error(state, err)
 		return
 	}
 	switch type in type {
 	case Non_Analyzed_Type:
-		a.current_scope.non_analyzed_types[key] = type
+		state.current_scope.non_analyzed_types[key] = type
 	case Analyzed_Type:
-		delete_key(&a.current_scope.non_analyzed_types, key)
+		delete_key(&state.current_scope.non_analyzed_types, key)
 	}
-	a.current_scope.types[key] = type
+	state.current_scope.types[key] = type
 }
 
 get_type_identifier :: proc(type: Type) -> ^lexing.Token {
@@ -84,4 +84,8 @@ get_type_identifier :: proc(type: Type) -> ^lexing.Token {
 		switch type in type {}
 	}
 	panic("unreachable")
+}
+
+error :: proc(state: ^State, err: Error) {
+	append(&state.errors, err)
 }
