@@ -1,10 +1,10 @@
-package analyzer
+package analysis
 
 import "../lexing"
 import "../parsing"
 import "core:mem"
 
-Analyzer :: struct {
+State :: struct {
 	arena_allocator: mem.Allocator,
 	current_scope:   ^Scope,
 	errors:          [dynamic]Error,
@@ -14,7 +14,7 @@ Error :: union {
 	Duplicate_Identifier_Error,
 }
 
-analyzer_make :: proc(arena_allocator: mem.Allocator) -> Analyzer {
+state_make :: proc(arena_allocator: mem.Allocator) -> State {
 	return {
 		arena_allocator = arena_allocator,
 		current_scope = scope_make(arena_allocator, nil),
@@ -52,7 +52,7 @@ Duplicate_Identifier_Error :: struct {
 	duplicate: ^lexing.Token,
 }
 
-define_type :: proc(a: ^Analyzer, type: Type) {
+define_type :: proc(a: ^State, type: Type) {
 	identifier := get_type_identifier(type)
 	key := identifier.source
 	original, duplicate := a.current_scope.types[key]
