@@ -48,13 +48,22 @@ scope_make :: proc(arena_allocator: mem.Allocator, parent_scope: ^Scope) -> ^Sco
 }
 
 Duplicate_Identifier_Error :: struct {
-	identifier: ^lexing.Token,
+	original:  ^lexing.Token,
+	duplicate: ^lexing.Token,
 }
 
-define_type :: proc(a: ^Analyzer, identifier: ^lexing.Token, type: Type) -> bool {
+define_type :: proc(a: ^Analyzer, type: Type) {
+	identifier := get_type_identifier(type)
 	key := identifier.source
-	_, duplicate := a.current_scope.types[key]
-	if duplicate do return error(a, Duplicate_Identifier_Error{identifier = identifier})
+	original, duplicate := a.current_scope.types[key]
+	if duplicate {
+		err := Duplicate_Identifier_Error {
+			original  = get_type_identifier(original),
+			duplicate = identifier,
+		}
+		append(&a.errors, err)
+		return
+	}
 	switch type in type {
 	case Non_Analyzed_Type:
 		a.current_scope.non_analyzed_types[key] = type
@@ -62,10 +71,17 @@ define_type :: proc(a: ^Analyzer, identifier: ^lexing.Token, type: Type) -> bool
 		delete_key(&a.current_scope.non_analyzed_types, key)
 	}
 	a.current_scope.types[key] = type
-	return true
 }
 
-error :: proc(a: ^Analyzer, err: Error) -> bool {
-	append(&a.errors, err)
-	return false
+get_type_identifier :: proc(type: Type) -> ^lexing.Token {
+	switch type in type {
+	case Non_Analyzed_Type:
+		switch type in type {
+		case ^parsing.Struct:
+			return type.identifier
+		}
+	case Analyzed_Type:
+		switch type in type {}
+	}
+	panic("unreachable")
 }
