@@ -9,8 +9,8 @@ Struct :: struct {
 
 @(require_results)
 parse_struct :: proc(p: ^Parser) -> (struct_ast: ^Struct, err: Error) {
-	struct_ast = new(Struct)
-	struct_ast.attributes = make([dynamic]^Attribute)
+	struct_ast = new(Struct, p.arena_allocator)
+	struct_ast.attributes = make([dynamic]^Attribute, p.arena_allocator)
 
 	skip_token(p, .Struct) or_return
 	struct_ast.identifier = parse_token(p, .Identifier) or_return
@@ -32,7 +32,7 @@ Attribute :: struct {
 
 @(require_results)
 parse_attribute :: proc(p: ^Parser) -> (attribute: ^Attribute, err: Error) {
-	attribute = new(Attribute)
+	attribute = new(Attribute, p.arena_allocator)
 	attribute.identifier = parse_token(p, .Identifier) or_return
 	attribute.type = parse_type(p) or_return
 	return attribute, nil
