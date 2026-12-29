@@ -12,8 +12,8 @@ ProgramStatement :: union {
 
 @(require_results)
 parse_program :: proc(p: ^Parser) -> (program: ^Program, err: Error) {
-	program = new(Program)
-	program.statements = make([dynamic]ProgramStatement)
+	program = new(Program, p.arena_allocator)
+	program.statements = make([dynamic]ProgramStatement, p.arena_allocator)
 	skip_newlines_mode: Skip_Newlines_Mode = .Zero_Or_More
 	for {
 		skip_newlines(p, skip_newlines_mode) or_return
