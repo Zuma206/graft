@@ -34,7 +34,7 @@ Type :: union {
 }
 
 Scope :: struct {
-	non_analyzed_types: map[string]struct{},
+	non_analyzed_types: map[string]Non_Analyzed_Type,
 	types:              map[string]Type,
 	parent_scope:       ^Scope,
 }
@@ -57,7 +57,7 @@ define_type :: proc(a: ^Analyzer, identifier: ^lexing.Token, type: Type) -> bool
 	if duplicate do return error(a, Duplicate_Identifier_Error{identifier = identifier})
 	switch type in type {
 	case Non_Analyzed_Type:
-		a.current_scope.non_analyzed_types[key] = {}
+		a.current_scope.non_analyzed_types[key] = type
 	case Analyzed_Type:
 		delete_key(&a.current_scope.non_analyzed_types, key)
 	}
