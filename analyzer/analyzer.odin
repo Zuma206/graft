@@ -7,10 +7,19 @@ import "core:mem"
 Analyzer :: struct {
 	arena_allocator: mem.Allocator,
 	current_scope:   ^Scope,
+	errors:          [dynamic]Error,
+}
+
+Error :: union {
+	Duplicate_Identifier_Error,
 }
 
 analyzer_make :: proc(arena_allocator: mem.Allocator) -> Analyzer {
-	return {arena_allocator = arena_allocator, current_scope = scope_make(arena_allocator, nil)}
+	return {
+		arena_allocator = arena_allocator,
+		current_scope = scope_make(arena_allocator, nil),
+		errors = make([dynamic]Error, arena_allocator),
+	}
 }
 
 Analyzed_Type :: union {}
@@ -42,22 +51,21 @@ Duplicate_Identifier_Error :: struct {
 	identifier: ^lexing.Token,
 }
 
-Error :: union {
-	Duplicate_Identifier_Error,
-}
-
-@(require_results)
-define_type :: proc(a: ^Analyzer, identifier: ^lexing.Token, type: Type) -> Error {
+define_type :: proc(a: ^Analyzer, identifier: ^lexing.Token, type: Type) -> bool {
 	key := identifier.source
 	_, duplicate := a.current_scope.types[key]
-	if duplicate do return Duplicate_Identifier_Error{identifier = identifier}
+	if duplicate do return error(a, Duplicate_Identifier_Error{identifier = identifier})
 	switch type in type {
 	case Non_Analyzed_Type:
 		a.current_scope.non_analyzed_types[key] = {}
-		return nil
 	case Analyzed_Type:
 		delete_key(&a.current_scope.non_analyzed_types, key)
 	}
 	a.current_scope.types[key] = type
-	return nil
+	return true
+}
+
+error :: proc(a: ^Analyzer, err: Error) -> bool {
+	append(&a.errors, err)
+	return false
 }
