@@ -4,8 +4,9 @@ import "../lexing"
 import "core:mem"
 
 Parser :: struct {
-	tokens: [dynamic]lexing.Token,
-	offset: int,
+	arena_allocator: mem.Allocator,
+	tokens:          [dynamic]lexing.Token,
+	offset:          int,
 }
 
 done :: proc(parser: ^Parser) -> bool {
@@ -70,13 +71,12 @@ is_token :: proc(p: ^Parser, kind: lexing.Kind) -> bool {
 
 @(require_results)
 parse :: proc(
-	arena: mem.Allocator,
+	arena_allocator: mem.Allocator,
 	tokens: [dynamic]lexing.Token,
 	parse: proc(p: ^Parser) -> ($T, Error) = parse_program,
 ) -> (
 	T,
 	Error,
 ) {
-	context.allocator = arena
-	return parse(&{tokens = tokens, offset = 0})
+	return parse(&{tokens = tokens, offset = 0, arena_allocator = arena_allocator})
 }
