@@ -12,7 +12,7 @@ analyze_struct :: proc(state: ^State, ast: ^parsing.Struct) {
 				duplicate = attribute.identifier,
 			}
 			error(state, err)
-			continue
 		}
+		analyze_type(state, attribute.type)
 	}
 }
