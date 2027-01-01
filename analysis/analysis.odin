@@ -14,6 +14,7 @@ Error :: union {
 	Duplicate_Identifier_Error,
 }
 
+@(require_results)
 state_make :: proc(arena_allocator: mem.Allocator) -> State {
 	return {
 		arena_allocator = arena_allocator,
