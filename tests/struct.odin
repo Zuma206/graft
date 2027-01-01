@@ -2,7 +2,6 @@ package tests
 
 import "../lexing"
 import "../parsing"
-import "core:log"
 import "core:slice"
 import "core:testing"
 

@@ -1,9 +1,6 @@
 package tests
 
-import "../lexing"
 import "../parsing"
-import "core:log"
-import "core:mem/virtual"
 import "core:testing"
 
 @(test)

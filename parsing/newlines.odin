@@ -1,5 +1,4 @@
 package parsing
-import "core:log"
 
 Skip_Newlines_Mode :: enum {
 	One_Or_More,

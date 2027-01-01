@@ -1,6 +1,5 @@
 package lexing
 
-
 @(require_results)
 lex :: proc(source: string) -> Result {
 	lexer := lexer_make(source)
