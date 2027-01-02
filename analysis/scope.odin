@@ -4,7 +4,9 @@ import "../lexing"
 import "../parsing"
 import "core:mem"
 
-Analyzed_Type :: union {}
+Analyzed_Type :: union {
+	^Struct,
+}
 
 Non_Analyzed_Type :: union {
 	^parsing.Struct,
@@ -63,7 +65,32 @@ get_type_identifier :: proc(type: Type) -> ^lexing.Token {
 			return type.identifier
 		}
 	case Analyzed_Type:
-		switch type in type {}
+		switch type in type {
+		case ^Struct:
+			return type.ast.identifier
+		}
+	}
+	panic("unreachable")
+}
+
+get_analyzed_type :: proc(state: ^State, name: string) -> (Analyzed_Type, bool) {
+	type, ok := state.current_scope.types[name]
+	if !ok do return nil, false
+	switch type in type {
+	case Analyzed_Type:
+		return type, true
+	case Non_Analyzed_Type:
+		analyzed_type := analyze_non_analyzed_type(state, type)
+		define_type(state, analyzed_type)
+		return analyzed_type, true
+	}
+	panic("unreachable")
+}
+
+analyze_non_analyzed_type :: proc(state: ^State, type: Non_Analyzed_Type) -> Analyzed_Type {
+	switch type in type {
+	case ^parsing.Struct:
+		return analyze_struct(state, type)
 	}
 	panic("unreachable")
 }
