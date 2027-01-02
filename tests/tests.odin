@@ -1,16 +1,35 @@
 package tests
 
+import "../lexing"
+import "core:fmt"
 import "core:io"
 import "core:log"
 import "core:os"
 import "core:strings"
 import "core:testing"
 
-run_test_suite :: proc(
-	t: ^testing.T,
-	folder: string,
-	test: proc(t: ^testing.T, source: string, w: io.Writer),
-) {
+@(test)
+test_lexing :: proc(t: ^testing.T) {
+	run_test_suite(t, "lexing", proc(source: string, w: io.Writer) {
+		result := lexing.lex(source)
+		defer lexing.destroy(result)
+		for err in result.errors {
+			fmt.wprintfln(w, "ERROR %q %d:%d", err.source, err.line_number, err.line_character)
+		}
+		for token in result.tokens {
+			fmt.wprintfln(
+				w,
+				"%v %q %d:%d",
+				token.kind,
+				token.source,
+				token.line_number,
+				token.line_character,
+			)
+		}
+	})
+}
+
+run_test_suite :: proc(t: ^testing.T, folder: string, test: proc(source: string, w: io.Writer)) {
 	glob, join_path_err := os.join_path({"./tests", folder, "*.src"}, context.allocator)
 	defer if join_path_err == nil do delete(glob)
 	if !testing.expect(t, join_path_err == nil, "join path failed") {
@@ -22,6 +41,7 @@ run_test_suite :: proc(
 		for source_file in source_files do delete(source_file)
 		delete(source_files)
 	}
+	testing.expectf(t, len(source_files) > 0, "no source files in %q", folder)
 	for source_file in source_files {
 		source, read_err := os.read_entire_file(source_file, context.allocator)
 		defer if read_err == nil do delete(source)
@@ -31,7 +51,7 @@ run_test_suite :: proc(
 		}
 		result := strings.builder_make()
 		defer strings.builder_destroy(&result)
-		test(t, string(source), strings.to_writer(&result))
+		test(string(source), strings.to_writer(&result))
 		filename := source_file[:len(source_file) - len(os.ext(source_file))]
 		result_file := strings.concatenate({filename, ".result"})
 		defer delete(result_file)
@@ -50,7 +70,7 @@ run_test_suite :: proc(
 			continue
 		}
 		result_ok := strings.to_string(result) == string(expected)
-		if !testing.expect(t, result_ok, "unexpected result: %q", result_file) {
+		if !testing.expectf(t, result_ok, "unexpected result: %q", result_file) {
 			log.warnf(
 				"check the diff with: `git diff --no-index %q %q`",
 				expected_file,
