@@ -3,8 +3,19 @@ package analysis
 import "../parsing"
 import "core:slice"
 
-analyze_program :: proc(state: ^State, ast: ^parsing.Program) {
+Program :: struct {
+	ast:   ^parsing.Program,
+	scope: ^Scope,
+}
+
+analyze_program :: proc(state: ^State, ast: ^parsing.Program) -> ^Program {
+	program := new(Program, state.arena_allocator)
+	program.scope = state.current_scope
+	program.ast = ast
 	prescan_program_statements(state, ast.statements[:])
+	analyze_program_statements(state, ast.statements[:])
+	analyze_non_analyzed_types(state)
+	return program
 }
 
 prescan_program_statements :: proc(state: ^State, statements: []parsing.ProgramStatement) {
